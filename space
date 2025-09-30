@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Interactive Newspaper</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { text-align: center; }
+    .menu { margin: 20px 0; text-align: center; }
+    .menu button { margin: 5px; padding: 10px; }
+    .newspaper {
+      background: white;
+      padding: 15px;
+      margin: 15px auto;
+      border: 1px solid #ccc;
+      width: 90%;
+      max-width: 600px;
+      border-radius: 10px;
+    }
+    .comment-box { margin-top: 10px; }
+    .comments {
+      font-size: 0.9em;
+      margin-top: 5px;
+      padding-left: 10px;
+      border-left: 3px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+  <h1>Interactive Newspaper</h1>
+
+  <!-- Newspaper Switcher -->
+  <div class="menu">
+    <button onclick="showPaper('science')">Science News</button>
+    <button onclick="showPaper('history')">History News</button>
+    <button onclick="showPaper('math')">Math News</button>
+  </div>
+
+  <!-- Container for current newspaper -->
+  <div id="paper"></div>
+
+  <!-- Add your own post -->
+  <h2>Post Your Own Learning News</h2>
+  <input id="titleInput" placeholder="Title"><br>
+  <textarea id="contentInput" placeholder="Your news (must be learning-related)" rows="4" cols="40"></textarea><br>
+  <button onclick="addPost()">Add Post</button>
+
+  <script>
+    // Load saved data, or default
+    var saved = localStorage.getItem("papersData");
+    var papers = saved ? JSON.parse(saved) : {
+      science: [
+        {title: "New Planet Discovered", content: "Astronomers have found a planet outside our solar system!", comments: []}
+      ],
+      history: [
+        {title: "Ancient City Found", content: "Archaeologists uncovered ruins over 2000 years old.", comments: []}
+      ],
+      math: [
+        {title: "Cool Math Trick", content: "Did you know 9x9 = 81, and 8+1 = 9? Fun patterns in math!", comments: []}
+      ]
+    };
+
+    var currentPaper = "science";
+    var commentOptions = ["Great!", "Interesting!", "I learned something!", "Cool fact!"];
+
+    function saveData() {
+      localStorage.setItem("papersData", JSON.stringify(papers));
+    }
+
+    function showPaper(name) {
+      currentPaper = name;
+      render();
+    }
+
+    function addComment(postIndex, option) {
+      papers[currentPaper][postIndex].comments.push(option);
+      saveData();
+      render();
+    }
+
+    function addPost() {
+      var title = document.getElementById("titleInput").value.trim();
+      var content = document.getElementById("contentInput").value.trim();
+      if (title && content) {
+        papers[currentPaper].push({title: title, content: content, comments: []});
+        document.getElementById("titleInput").value = "";
+        document.getElementById("contentInput").value = "";
+        saveData();
+        render();
+      } else {
+        alert("Please enter both a title and content.");
+      }
+    }
+
+    function render() {
+      var container = document.getElementById("paper");
+      container.innerHTML = "";
+      for (var i = 0; i < papers[currentPaper].length; i++) {
+        var post = papers[currentPaper][i];
+        var div = document.createElement("div");
+        div.className = "newspaper";
+        div.innerHTML =
+          "<h3>" + post.title + "</h3>" +
+          "<p>" + post.content + "</p>" +
+          "<div class='comment-box'>" +
+            "<strong>Comments:</strong>" +
+            "<div class='comments'>" + (post.comments.join("<br>") || "No comments yet.") + "</div>" +
+            "<div>" +
+              commentOptions.map(function(opt) {
+                return "<button onclick='addComment(" + i + ", \"" + opt + "\")'>" + opt + "</button>";
+              }).join(" ") +
+            "</div>" +
+          "</div>";
+        container.appendChild(div);
+      }
+    }
+
+    // First load
+    render();
+  </script>
+</body>
+</html>
